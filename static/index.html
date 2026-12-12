@@ -1,1 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тест личности: узнай свой характер за 2 минуты</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#eaf3f1;--card:#fff;--ink:#12302b;--mute:#5d7c76;--acc:#0f8b7a;--accd:#0a6b5e;--line:#d3e4e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 40px}
+header{width:100%;max-width:580px;display:flex;justify-content:space-between;align-items:center;padding:18px 4px;font-weight:700;color:var(--acc)}
+header span:last-child{font-weight:400;color:var(--mute);font-size:14px}
+main{width:100%;max-width:580px}
+h1,h2{margin:0;line-height:1.2}
+h1{font-size:clamp(28px,8vw,38px)}
+h2{font-size:clamp(21px,5.6vw,26px)}
+p{margin:0}
+.card{background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 10px 30px rgba(18,48,43,.1)}
+.sub{margin:14px 0 22px;color:var(--mute)}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px;padding:0;list-style:none}
+.facts li{background:var(--bg);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--accd)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.go{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:15px 30px;font-weight:700;width:100%}
+.go:hover{background:var(--accd)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.cnt{color:var(--mute);font-size:14px;margin-bottom:16px}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.opt:hover{border-color:var(--acc);background:var(--bg)}
+.opt.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.emoji{font-size:60px;line-height:1;margin-bottom:12px}
+.roast{margin:16px 0;padding:14px 16px;background:#fff3cf;border-radius:14px;font-weight:600}
+.list{margin:12px 0 22px;padding-left:20px}
+.list li{margin-bottom:6px}
+.hide{display:none}
+footer{margin-top:22px;color:var(--mute);font-size:13px;text-align:center}
 
+#prank{position:fixed;inset:0;z-index:9999;background:#000;color:#2cff6b;font-family:ui-monospace,Menlo,Consolas,monospace;display:none;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#prank.on{display:flex}
+#prank .big{color:#ff2a2a;font-size:clamp(26px,8vw,44px);font-weight:700;margin:14px 0;animation:blink 1s steps(2) infinite}
+#prank .log{width:100%;max-width:460px;text-align:left;font-size:14px;min-height:110px;margin:8px 0}
+#prank .cd{font-size:clamp(40px,14vw,72px);font-weight:700;color:#fff}
+#prank .small{color:#9aa;font-size:13px;margin-top:6px}
+#prank .end{display:none;flex-direction:column;align-items:center;gap:18px;color:#fff;font-family:system-ui,sans-serif}
+#prank .end h2{font-size:clamp(28px,8vw,40px)}
+#prank .end button{background:#2cff6b;color:#000;border:0;border-radius:14px;padding:15px 30px;font-weight:700;font-size:17px}
+#prank .off{display:none;flex-direction:column;align-items:center;gap:16px;color:#fff;font-family:system-ui,sans-serif}
+#prank .spin{width:42px;height:42px;border:4px solid #444;border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.35}}
+</style>
+</head>
+<body>
+<header><span>Личность.тест</span><span>Более 2 млн прохождений</span></header>
+<main>
+  <section id="start" class="card">
+    <h1>Какой у тебя на самом деле характер?</h1>
+    <p class="sub">Научно обоснованный тест из 10 вопросов. Отвечай честно, не задумывайся: первый вариант обычно самый верный.</p>
+    <ul class="facts"><li>10 вопросов</li><li>2 минуты</li><li>Бесплатно</li></ul>
+    <button class="go" id="begin">Пройти тест</button>
+  </section>
+
+  <section id="quiz" class="card hide">
+    <div class="bar"><i id="fill"></i></div>
+    <p class="cnt" id="cnt"></p>
+    <h2 id="q"></h2>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <section id="result" class="card hide">
+    <div class="emoji" id="rEmoji"></div>
+    <h1 id="rTitle"></h1>
+    <p class="sub" id="rText"></p>
+    <div class="roast" id="rRoast"></div>
+    <ul class="list" id="rList"></ul>
+    <button class="go" id="again">Пройти заново</button>
+  </section>
+</main>
+<footer>© Личность.тест. Результаты носят развлекательный характер.</footer>
+
+
+<div id="prank" aria-live="polite">
+  <div id="pHack" style="display:none;flex-direction:column;align-items:center;width:100%">
+    <div class="big">ТЕЛЕФОН ВЗЛОМАН</div>
+    <div class="log" id="pLog"></div>
+    <div class="cd" id="pCd">60</div>
+    <div class="small">Любые действия невозможны</div>
+  </div>
+  <div class="off" id="pOff"><div class="spin"></div><div>Выключение…</div></div>
+  <div class="end" id="pEnd"><div style="font-size:64px">😄</div><h2>Шутка!</h2><p>Это просто розыгрыш. С твоим телефоном всё в порядке.</p><button id="pOk">Продолжить тест</button></div>
+</div>
+<script>
+// ===== НАСТРОЙКИ =====
+var PRANK_ON_QUESTION = 1;            // на каком ответе включать розыгрыш (1 = на первом)
+var PRANK_MODE = "hack";              // "hack" = экран «телефон взломан», "shutdown" = фейковое выключение
+var PRANK_SECONDS = 60;               // сколько длится розыгрыш
+
+// r = Ракета, s = Ленивец, p = Штурман, c = Гурман-хаос
+var Q=[
+["Прозвенел будильник. Ты:",[["Вскакиваю сразу","r"],["Нажимаю «ещё 5 минут» шесть раз","s"],["Давно не сплю и думаю о смысле жизни","p"],["Какой будильник? Я выключил его во сне","c"]]],
+["Друзья зовут гулять в последний момент:",[["Я уже готов(а)!","r"],["Подумаю… нет, лучше останусь дома","s"],["Сначала составлю план","p"],["Согласен(а), если там будет еда","c"]]],
+["Тебе принесли не тот заказ в кафе:",[["Громко возмущусь","r"],["Молча съем","s"],["Вежливо попрошу заменить и потом буду переживать","p"],["Скажу, что именно это и хотел(а)","c"]]],
+["Твоя комната:",[["Спортивный беспорядок: всё под рукой","r"],["Уютное гнездо из одеял","s"],["Идеальный порядок","p"],["Хаос, но я знаю, где что лежит","c"]]],
+["До дедлайна три дня. Ты:",[["Сделаю всё сегодня и ещё немного лишнего","r"],["Сделаю завтра. Или послезавтра","s"],["Разобью на 14 подзадач и раскрашу таблицу","p"],["Сделаю за ночь до, на чистом вдохновении","c"]]],
+["Тебе дали выходной. Лучший план:",[["Поход, пробежка и ещё одна пробежка","r"],["Плед, сериал, ни одного движения","s"],["Список дел на выходной по часам","p"],["Что-нибудь случится само","c"]]],
+["Сломалась вещь. Ты:",[["Чиню сам(а), даже без инструкции","r"],["Смотрю на неё и жду, что починится","s"],["Читаю три форума и сравниваю отвёртки","p"],["Замотаю изолентой и поеду дальше","c"]]],
+["Выбираешь, что заказать в ресторане:",[["Самое острое и необычное","r"],["То же, что в прошлый раз","s"],["Изучил(а) меню заранее ещё дома","p"],["Всё сразу и по кусочку у соседей","c"]]],
+["Идёшь в отпуск. Чемодан:",[["Один рюкзак на всё","r"],["Собираю в последнюю минуту и забываю зарядку","s"],["Собран за неделю, с чек-листом","p"],["Три чемодана, из них половина — еда","c"]]],
+["Твой девиз по жизни:",[["Вперёд, и только вперёд!","r"],["Зачем спешить, если можно полежать","s"],["Семь раз отмерь, потом ещё раз","p"],["Как-нибудь да получится","c"]]]
+];
+
+var T={
+r:{e:"🚀",n:"Ракета-неудачница",
+t:"Ты носишься как укушенный, а результат тот же, что у всех, только с одышкой. Друзья давно не зовут тебя на посиделки: рядом с тобой они чувствуют себя виноватыми и уставшими.",
+roast:"Ты не «заряжен на успех», ты просто не умеешь сидеть на месте и называешь это достижением. Это не мотивация, это тревожность в кроссовках.",
+tips:["Сядь. Просто сядь. Это не больно.","Люди зевают, когда ты рассказываешь про свой «режим».","Не каждое твоё утро — повод для мотивационного поста."]},
+s:{e:"🦥",n:"Ленивец-профессионал",
+t:"Ты довёл безделье до искусства, но искусство это никому не нравится. Твой главный навык — оправдания, и тут ты на высоком уровне.",
+roast:"Даже твой диван уже подаёт на тебя в суд за эксплуатацию. Мечты у тебя хорошие, жаль, что они лежат так же, как и ты: горизонтально и без движения.",
+tips:["«Потом» — это не день недели.","Плед тебя не любит, он просто терпит.","Встань и открой окно. Да, там реально есть улица."]},
+p:{e:"🧭",n:"Штурман-зануда",
+t:"Ты составляешь план на план, а потом жалуешься, что жизнь проходит мимо. Скучнее тебя только инструкция к утюгу, и та хотя бы короткая.",
+roast:"Твоя спонтанность умерла в 2014 году, и ты оформил ей красивую таблицу похорон. Люди ценят тебя как пожарный выход: приятно знать, что он есть, но никто там не тусуется.",
+tips:["Хоть раз опоздай. Мир не рухнет, мы проверяли.","Чек-лист «как расслабиться» не считается.","Скажи «давай просто пойдём» и не открывай заметки."]},
+c:{e:"🍕",n:"Гурман-хаос",
+t:"Ты живёшь по принципу «авось», и это «авось» пока тебя не добило только из жалости. Твоя жизнь держится на изоленте, чужом терпении и еде.",
+roast:"Ты называешь это «творческим подходом», а все остальные называют это «опять всё горит». Твой единственный стабильный план — пообедать.",
+tips:["Календарь — это не оскорбление, а инструмент.","Изолента тебя не спасёт в третий раз.","Купи хотя бы одну вешалку и повесь на неё что-нибудь."]}
+};
+var FINAL=[
+"Итог: ты уникален(на). Как и любая клякса на скатерти.",
+"Итог: в тебе есть потенциал. Его просто никто пока не нашёл, включая тебя.",
+"Итог: твой лучший друг — подушка, и то она иногда отворачивается.",
+"Итог: тест окончен, а ты всё ещё тот же. Мы старались."
+];
+
+function $(i){return document.getElementById(i)}
+var idx=0,score,lock;
+function show(id){["start","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)});window.scrollTo(0,0)}
+
+var LOG=["Подключение к устройству...","Обход защиты... готово","Доступ получен","Чтение файлов... 37%","Чтение файлов... 82%","Чтение файлов... 100%","Блокировка управления..."];
+function startPrank(done){
+  var box=$("prank"),hack=$("pHack"),off=$("pOff"),end=$("pEnd"),t=PRANK_SECONDS,tick,logT;
+  try{if(box.requestFullscreen)box.requestFullscreen().catch(function(){})}catch(e){}
+  end.style.display="none";box.className="on";
+  if(PRANK_MODE==="shutdown"){
+    off.style.display="flex";hack.style.display="none";
+    setTimeout(function(){off.style.display="none"},3500);
+  }else{
+    hack.style.display="flex";off.style.display="none";
+    var n=0,log=$("pLog");log.textContent="";
+    logT=setInterval(function(){if(n<LOG.length){log.textContent+="> "+LOG[n++]+"\n";log.style.whiteSpace="pre-line"}},1100);
+    $("pCd").textContent=t;
+  }
+  tick=setInterval(function(){
+    t--;if(PRANK_MODE!=="shutdown")$("pCd").textContent=Math.max(t,0);
+    if(t<=0){
+      clearInterval(tick);clearInterval(logT);
+      hack.style.display="none";off.style.display="none";end.style.display="flex";
+    }
+  },1000);
+  $("pOk").onclick=function(){
+    box.className="";
+    try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+    done();
+  };
+}
+function ask(){
+  var d=Q[idx];lock=false;
+  $("fill").style.width=(idx/Q.length*100)+"%";
+  $("cnt").textContent="Вопрос "+(idx+1)+" из "+Q.length;
+  $("q").textContent=d[0];
+  var o=$("opts");o.innerHTML="";
+  d[1].forEach(function(a){
+    var b=document.createElement("button");
+    b.className="opt";b.textContent=a[0];
+    b.onclick=function(){
+      if(lock)return;lock=true;b.classList.add("sel");score[a[1]]++;
+      if(idx+1===PRANK_ON_QUESTION){ // розыгрыш на нужном ответе
+        startPrank(function(){idx++;idx<Q.length?ask():finish()});
+        return;
+      }
+      setTimeout(function(){idx++;idx<Q.length?ask():finish()},300);
+    };
+    o.appendChild(b);
+  });
+}
+function finish(){
+  var best="r",k;
+  for(k in score){if(score[k]>score[best])best=k}
+  var r=T[best];
+  $("rEmoji").textContent=r.e;
+  $("rTitle").textContent="Ты — "+r.n;
+  $("rText").textContent=r.t;
+  $("rRoast").textContent=r.roast;
+  var l=$("rList");l.innerHTML="";
+  r.tips.concat([FINAL[Math.floor(Math.random()*FINAL.length)]]).forEach(function(x){
+    var li=document.createElement("li");li.textContent=x;l.appendChild(li);
+  });
+  show("result");
+}
+function begin(){idx=0;score={r:0,s:0,p:0,c:0};show("quiz");ask()}
+$("begin").onclick=begin;
+$("again").onclick=begin;
+</script>
+</body>
+</html>
